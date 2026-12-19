@@ -1,7 +1,15 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Биткоин с нуля</title>
-<meta name="claude:search" content="Учебный одностраничный сайт на русском языке для новичков о том, как зарабатывать на биткоине и не терять деньги. Внутри объяснение основ, сравнение способов заработка с рисками, план обучения на 30 дней с отметками, правила безопасности, признаки мошенников, калькулятор регулярных покупок DCA, словарь и вопросы с ответами. Тёмный дизайн с оранжевыми акцентами. Похож на курс или гид по криптовалютам.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Биткоин с нуля — основы, безопасность и обучение</title>
+<meta name="description" content="Понятный учебник о биткоине: основы, риски, безопасность, признаки мошенничества, план обучения на 30 дней и учебный калькулятор DCA.">
+<meta name="theme-color" content="#0f0d0a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Биткоин с нуля">
+<meta property="og:description" content="Учебник о биткоине, рисках и безопасности для новичков.">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@500;600&display=swap">
 <style>
 /* Layout: sticky slim header, left-aligned hero beside a genesis-block ledger, then long bands on a 1120px grid separated by hairlines.
@@ -241,6 +249,8 @@ footer small{color:var(--muted);font-size:13px}
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.progress i{transition:none}}
 </style>
+</head>
+<body>
 
 <header class="site-header">
   <div class="wrap bar">
@@ -412,6 +422,7 @@ footer small{color:var(--muted);font-size:13px}
     <div class="progress-box">
       <div class="progress" role="progressbar" aria-label="Выполнено шагов плана" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><i id="pfill"></i></div>
       <div class="progress-row"><span id="ptext">Выполнено 0 из 17</span><button class="btn small" id="presetBtn" type="button">Сбросить отметки</button></div>
+      <p class="disc" id="storageNotice" role="status" hidden></p>
     </div>
     <ol class="stages">
       <li class="stage">
@@ -560,17 +571,17 @@ footer small{color:var(--muted);font-size:13px}
         <div class="field">
           <label for="amount">Сумма покупки в месяц</label>
           <div class="inline">
-            <input id="amount" type="number" inputmode="decimal" min="1" step="1" value="100">
-            <select id="cur" aria-label="Валюта"><option value="$">$</option><option value="₸">₸</option><option value="€">€</option><option value="₽">₽</option></select>
+            <input id="amount" type="number" inputmode="decimal" min="1" step="1" value="100" aria-describedby="msg">
+            <select id="cur" aria-label="Валюта" aria-describedby="msg"><option value="$">$</option><option value="₸">₸</option><option value="€">€</option><option value="₽">₽</option></select>
           </div>
         </div>
         <div class="field">
           <label for="months">Срок, месяцев (от 1 до 120)</label>
-          <input id="months" type="number" inputmode="numeric" min="1" max="120" step="1" value="24">
+          <input id="months" type="number" inputmode="numeric" min="1" max="120" step="1" value="24" aria-describedby="msg">
         </div>
         <div class="field">
-          <label for="chg">Изменение цены за весь срок, % (от −95)</label>
-          <input id="chg" type="number" inputmode="decimal" min="-95" step="1" value="-30">
+            <label for="chg">Изменение цены за весь срок, % (от −95 до +1000)</label>
+            <input id="chg" type="number" inputmode="decimal" min="-95" max="1000" step="1" value="-30" aria-describedby="msg">
           <div class="chips" id="chips">
             <button class="chip" type="button" data-v="-50">−50%</button>
             <button class="chip" type="button" data-v="-30">−30%</button>
@@ -701,6 +712,10 @@ footer small{color:var(--muted);font-size:13px}
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
   document.addEventListener('click', function(e){
+    if(nav.classList.contains('open') && !nav.contains(e.target) && !menuBtn.contains(e.target)){
+      nav.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if(!a) return;
     var id = a.getAttribute('href').slice(1);
@@ -712,12 +727,27 @@ footer small{color:var(--muted);font-size:13px}
     if(id === 'top'){ window.scrollTo({top:0, behavior: reduce ? 'auto' : 'smooth'}); }
     else { el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'}); }
   });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && nav.classList.contains('open')){
+      nav.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.focus();
+    }
+  });
 
   /* plan progress (saved only in this browser) */
   var KEY = 'btc-s-nulya-plan';
   var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-task]'));
+  var storageNotice = document.getElementById('storageNotice');
   var saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ saved = {}; }
+  try {
+    saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    if(typeof saved !== 'object' || Array.isArray(saved)){ throw new TypeError('Invalid plan data'); }
+  } catch(e){
+    saved = {};
+    storageNotice.textContent = 'Не удалось прочитать сохранённые отметки. Прогресс будет доступен только до закрытия страницы.';
+    storageNotice.hidden = false;
+  }
   boxes.forEach(function(b){ b.checked = !!saved[b.dataset.task]; });
   function updateProgress(){
     var done = boxes.filter(function(b){ return b.checked; }).length;
@@ -729,7 +759,13 @@ footer small{color:var(--muted);font-size:13px}
   function persist(){
     var o = {};
     boxes.forEach(function(b){ if(b.checked) o[b.dataset.task] = 1; });
-    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){}
+    try {
+      localStorage.setItem(KEY, JSON.stringify(o));
+      storageNotice.hidden = true;
+    } catch(e){
+      storageNotice.textContent = 'Не удалось сохранить отметки. Прогресс будет доступен только до закрытия страницы.';
+      storageNotice.hidden = false;
+    }
   }
   boxes.forEach(function(b){ b.addEventListener('change', function(){ persist(); updateProgress(); }); });
   document.getElementById('presetBtn').addEventListener('click', function(){
@@ -823,17 +859,36 @@ footer small{color:var(--muted);font-size:13px}
   function setRes(el, text, cls){ el.textContent = text; el.className = 'v num' + (cls ? ' ' + cls : ''); }
 
   function calc(){
-    var amount = parseFloat(elA.value), months = parseInt(elM.value, 10), chg = parseFloat(elC.value);
+    var amount = Number(elA.value), months = Number(elM.value), chg = Number(elC.value);
     var cur = elCur.value;
-    if(!(amount > 0) || !(months >= 1) || months > 120 || isNaN(chg) || chg <= -100){
-      msg.textContent = !(amount > 0) ? 'Введите сумму больше нуля.' :
-        (!(months >= 1) || months > 120) ? 'Срок должен быть от 1 до 120 месяцев.' :
-        'Изменение цены не может быть −100% или меньше. Введите значение от −95%.';
+    var error = '';
+    if(!Number.isFinite(amount) || amount <= 0){
+      error = 'Введите сумму больше нуля.';
+    } else if(!Number.isInteger(months) || months < 1 || months > 120){
+      error = 'Срок должен быть целым числом от 1 до 120 месяцев.';
+    } else if(elC.value.trim() === '' || !Number.isFinite(chg) || chg < -95 || chg > 1000){
+      error = 'Изменение цены должно быть от −95% до +1000%.';
+    }
+    if(error){
+      msg.textContent = error;
+      document.getElementById('rInv').textContent = '—';
+      document.getElementById('rVal').textContent = '—';
+      setRes(document.getElementById('rRes'), '—', '');
+      document.getElementById('chart').replaceChildren();
+      document.getElementById('scen').replaceChildren();
       return;
     }
-    if(chg < -95){ chg = -95; }
     msg.textContent = '';
     var r = dca(amount, months, chg / 100);
+    if(!Number.isFinite(r.invested) || !Number.isFinite(r.value)){
+      msg.textContent = 'Слишком большая сумма для расчёта. Уменьшите ежемесячный взнос.';
+      document.getElementById('rInv').textContent = '—';
+      document.getElementById('rVal').textContent = '—';
+      setRes(document.getElementById('rRes'), '—', '');
+      document.getElementById('chart').replaceChildren();
+      document.getElementById('scen').replaceChildren();
+      return;
+    }
     var diff = r.value - r.invested, p = diff / r.invested * 100;
     document.getElementById('rInv').textContent = money(r.invested, cur);
     document.getElementById('rVal').textContent = money(r.value, cur);
